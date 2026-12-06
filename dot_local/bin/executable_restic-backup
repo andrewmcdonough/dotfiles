@@ -6,9 +6,9 @@ OP_ACCOUNT="my.1password.com"
 OP_B2_KEY_ID="op://Private/Backblaze B2 Restic/username"
 OP_B2_APP_KEY="op://Private/Backblaze B2 Restic/password"
 OP_RESTIC_PW="op://Private/Restic Backup Password/password"
+OP_B2_BUCKET="op://Private/Backblaze B2 Restic/repository"
 
 # ── Restic / B2 config ────────────────────────────────────────────
-RESTIC_REPOSITORY="b2:B2_BUCKET"
 PATHS_FILE="$HOME/.config/restic/paths"
 EXCLUDES_FILE="$HOME/.config/restic/excludes"
 
@@ -20,7 +20,7 @@ done
 # Export B2 creds (restic's B2 backend reads these env vars)
 export B2_ACCOUNT_ID; B2_ACCOUNT_ID="$(op read --account "$OP_ACCOUNT" "$OP_B2_KEY_ID")"
 export B2_ACCOUNT_KEY; B2_ACCOUNT_KEY="$(op read --account "$OP_ACCOUNT" "$OP_B2_APP_KEY")"
-export RESTIC_REPOSITORY
+export RESTIC_REPOSITORY; RESTIC_REPOSITORY="b2:$(op read --account "$OP_ACCOUNT" "$OP_B2_BUCKET")"
 export RESTIC_PASSWORD_COMMAND="op read --account '$OP_ACCOUNT' '$OP_RESTIC_PW'"
 
 # ── Subcommands ───────────────────────────────────────────────────
