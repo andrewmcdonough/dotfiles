@@ -7,12 +7,25 @@ alias zreload='source ~/.zshrc'
 
 alias cm='chezmoi'
 
-# c → claude; c Some Name → claude --name 'Some Name'
+# c → claude; c Some Name → resume the session named 'Some Name' in this directory, or start one
 c() {
   if (( $# == 0 )); then
     claude
+    return
+  fi
+
+  local name="$*"
+  local project_dir="$HOME/.claude/projects/${PWD//[^A-Za-z0-9]/-}"
+  local transcripts=("$project_dir"/*.jsonl(N))
+  local latest_match
+  if (( ${#transcripts} > 0 )); then
+    latest_match=$(rg -lF "\"customTitle\":\"$name\"" "${transcripts[@]}" | xargs ls -t 2>/dev/null | head -1)
+  fi
+
+  if [[ -n "$latest_match" ]]; then
+    claude --resume "$(basename "$latest_match" .jsonl)"
   else
-    claude --name "$*"
+    claude --name "$name"
   fi
 }
 
